@@ -224,17 +224,7 @@ class MemoryMap:
         Returns:
             str: Extracted text within the bounding box.
         """
-        extracted_text: str = ""
-        for row in range(max(y0, 0), min(y1, self.memory_map.rows - 1) + 1):
-            row_text: str = ""
-            row_text = "".join(
-                self.memory_map.get(row_idx=row, column_idx=col)
-                for col in range(max(x0, 0), min(x1, self.memory_map.columns - 1) + 1)
-            )
-            if row_text:
-                extracted_text += row_text + "\n"
-
-        return extracted_text
+        pass
 
     def find_text(self, query: str, case_sensitive: bool = True) -> tuple[list[str], PageResult]:
         """Find text within the memory map.
@@ -246,5 +236,4 @@ class MemoryMap:
         Returns:
             list: List of found text coordinates.
         """
-        found_text = self.text_trie.search_all(query, case_sensitive=case_sensitive)
-        return found_text
+        pass

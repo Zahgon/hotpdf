@@ -60,16 +60,13 @@ class HotPdf:
             raise FileNotFoundError(f"File {pdf_file} not found")
 
     def __check_coordinates(self, x0: int, y0: int, x1: int, y1: int) -> None:
-        if x0 < 0 or x1 < 0 or y0 < 0 or y1 < 0:
-            raise ValueError("Invalid coordinates")
+        pass
 
     def __check_page_number(self, page: int) -> None:
-        if page < 0 or page >= len(self.pages):
-            raise ValueError("Invalid page number")
+        pass
 
     def __check_page_numbers(self, pages: list[int]) -> None:
-        for page in pages:
-            self.__check_page_number(page)
+        pass
 
     def __check_page_range(self, page_numbers: list[int]) -> None:
         if any(_page_num < 0 for _page_num in page_numbers):
@@ -95,12 +92,7 @@ class HotPdf:
         Returns:
             HotPdf: Merged HotPdf object
         """
-        if any(_hotpdf is None for _hotpdf in hotpdfs):
-            raise HotPdfIsNoneError("HotPdf object cannot be None")
-        merged_hotpdf = HotPdf()
-        for _hotpdf in hotpdfs:
-            merged_hotpdf.pages.extend(_hotpdf.pages)
-        return merged_hotpdf
+        pass
 
     def load(
         self,
@@ -153,10 +145,7 @@ class HotPdf:
         Returns:
             Union[list[HotCharacter], None]: the full span of text that the hot characters are a part of.
         """
-        _span: Optional[Span] = None
-        if hot_characters[0].span_id:
-            _span = self.pages[page_num].span_map[hot_characters[0].span_id]
-        return _span.characters if _span else None
+        pass
 
     def find_text(
         self,
@@ -180,55 +169,7 @@ class HotPdf:
         Returns:
             SearchResult: A dictionary mapping page numbers to found text coordinates.
         """
-        pages = pages or []
-
-        self.__check_page_numbers(pages)
-
-        query_pages = (
-            {i: self.pages[i] for i in range(len(self.pages))} if len(pages) == 0 else {i: self.pages[i] for i in pages}
-        )
-
-        found_page_map = {}
-
-        normalized_query = query if case_sensitive else query.lower()
-
-        for page_num in query_pages:
-            found_page_map[page_num] = filter_adjacent_coords(
-                *query_pages[page_num].find_text(query, case_sensitive=case_sensitive)
-            )
-
-        final_found_page_map: SearchResult = defaultdict(PageResult)
-
-        for page_num in found_page_map:
-            hot_character_page_occurences: PageResult = found_page_map[page_num]
-            final_found_page_map[page_num] = []
-            for hot_characters in hot_character_page_occurences:
-                text = "".join(hc.value for hc in hot_characters)
-                comparable_text = text if case_sensitive else text.lower()
-                if normalized_query not in comparable_text:
-                    continue
-                full_span_dimension_hot_characters: Union[list[HotCharacter], None] = (
-                    self.__extract_full_text_span(
-                        hot_characters=hot_characters,
-                        page_num=page_num,
-                    )
-                    if take_span
-                    else None
-                )
-                chars_to_append = (
-                    full_span_dimension_hot_characters
-                    if (take_span and full_span_dimension_hot_characters)
-                    else hot_characters
-                )
-                if chars_to_append and sort:
-                    chars_to_append = sorted(chars_to_append, key=lambda ch: (ch.y, ch.x))
-                final_found_page_map[page_num].append(chars_to_append)
-        if sort:
-            for _page in final_found_page_map:
-                final_found_page_map[_page] = sorted(
-                    final_found_page_map[_page], key=lambda element: (element[0].y, element[0].x)
-                )
-        return final_found_page_map
+        pass
 
     def extract_spans(self, x0: int, y0: int, x1: int, y1: int, page: int = 0, sort: bool = True) -> list[Span]:
         """Extract spans that intersect with the given bounding box.
@@ -248,21 +189,7 @@ class HotPdf:
         Returns:
             list[Span]: List of spans of hotcharacters that intersect with the given bounding box
         """
-        spans: list[Span] = []
-
-        self.__check_coordinates(x0, y0, x1, y1)
-        self.__check_page_number(page)
-
-        for _, span in self.pages[page].span_map.items():
-            if intersect(ElementDimension(x0, y0, x1, y1, None), span.get_element_dimension()):
-                span.characters = sorted(span.characters, key=lambda ch: (ch.y, ch.x))
-                spans.append(span)
-                if sort:
-                    spans = sorted(
-                        spans, key=lambda span: (span.get_element_dimension().y0, span.get_element_dimension().x0)
-                    )
-
-        return spans
+        pass
 
     def extract_text(
         self,
@@ -288,17 +215,7 @@ class HotPdf:
         Returns:
             str: Extracted text within the bounding box.
         """
-        self.__check_coordinates(x0, y0, x1, y1)
-        self.__check_page_number(page)
-
-        page_to_search: MemoryMap = self.pages[page]
-        extracted_text = page_to_search.extract_text_from_bbox(
-            x0=math.floor(x0),
-            x1=math.ceil(x1 + self.extraction_tolerance),
-            y0=y0,
-            y1=y1,
-        )
-        return extracted_text
+        pass
 
     def extract_page_text(
         self,
@@ -315,16 +232,7 @@ class HotPdf:
         Returns:
             str: Extracted text from the page.
         """
-        self.__check_page_number(page)
-
-        page_to_search: MemoryMap = self.pages[page]
-        extracted_text = page_to_search.extract_text_from_bbox(
-            x0=0,
-            x1=page_to_search.width,
-            y0=0,
-            y1=page_to_search.height,
-        )
-        return extracted_text
+        pass
 
     def extract_spans_text(
         self,
@@ -350,12 +258,4 @@ class HotPdf:
         Returns:
             str: Extracted text that intersects with the bounding box.
         """
-        self.__check_coordinates(x0, y0, x1, y1)
-        self.__check_page_number(page)
-
-        spans: list[Span] = self.extract_spans(x0, y0, x1, y1, page)
-        extracted_text: list[str] = []
-
-        for span in spans:
-            extracted_text.append(span.to_text())
-        return "".join(extracted_text)
+        pass

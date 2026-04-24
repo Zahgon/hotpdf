@@ -25,7 +25,7 @@ class SpanMap:
         self.insert(span_id, hot_character)
 
     def items(self) -> Iterable[tuple[UUID, Span]]:
-        yield from self.span_map.items()
+        pass
 
     def insert(self, span_id: UUID, hot_character: HotCharacter) -> None:
         span = self.span_map.get(span_id)
@@ -38,8 +38,4 @@ class SpanMap:
         self.span_map[span_id] = span
 
     def get_span(self, span_id: UUID) -> Union[Span, None]:
-        span = self.span_map.get(span_id)
-        if not span:
-            return None
-        span.characters = sorted(span.characters, key=lambda ch: (ch.y, ch.x))
-        return span
+        pass
